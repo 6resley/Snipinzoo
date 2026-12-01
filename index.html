@@ -155,17 +155,17 @@ html.booting .stage,html.booting .railbg{visibility:hidden}
 .boot{position:fixed;inset:0;z-index:100;--u:min(calc(100vw / 1280),calc(100vh / 720));transition:opacity .7s ease}
 .boot.out{opacity:0;pointer-events:none}
 .boot-stage{position:absolute;inset:0}
-.boot-lockup{position:absolute;left:50%;top:calc(50% - 360 * var(--u) + 162 * var(--u));transform:translate(-50%,-50%);opacity:0;transition:opacity 1.4s ease;--cap:calc(34 * var(--u))}
+.boot-lockup{position:absolute;left:50%;top:calc(50% - 360 * var(--u) + 162 * var(--u));transform:translate(calc(-50% - var(--cap) * 1.2),-50%);opacity:0;transition:opacity 1.4s ease;--cap:calc(36 * var(--u))}
 .boot.in .boot-lockup{opacity:1}
-/* glowing-tube wordmark: pale mint core, soft green bloom */
-.boot-word{position:relative;display:block;font-family:'Bank Gothic Bold',var(--head);font-size:calc(var(--cap) / .516);line-height:1;letter-spacing:.07em;margin-right:-.07em;white-space:nowrap;
-  /* solid pale letters with fine green "blinds" running through them (only inside the letters) */
-  color:transparent;-webkit-text-stroke:0;
-  background:repeating-linear-gradient(180deg,#f2fdee 0 calc(2.2 * var(--u)),#a8e29f calc(2.2 * var(--u)) calc(3.1 * var(--u)));
+/* glowing-tube wordmark: heavy pale letters, fine blinds, tight green glow */
+.boot-word{position:relative;display:block;font-family:'Bank Gothic Bold',var(--head);font-size:calc(var(--cap) / .516);line-height:1;letter-spacing:.015em;margin-right:-.015em;white-space:nowrap;
+  color:transparent;
+  -webkit-text-stroke:calc(var(--cap) * .07) #e9fbe3;paint-order:stroke fill;          /* thickens the strokes */
+  background:repeating-linear-gradient(180deg,#f6fff2 0 calc(var(--cap) * .1),#c4efbb calc(var(--cap) * .1) calc(var(--cap) * .14));
   -webkit-background-clip:text;background-clip:text;
-  /* tight green glow */
-  filter:drop-shadow(0 0 calc(1.2 * var(--u)) rgba(170,255,160,.95)) drop-shadow(0 0 calc(4 * var(--u)) rgba(70,225,90,.75)) drop-shadow(0 0 calc(9 * var(--u)) rgba(50,200,70,.3))}
-.boot-logo{position:absolute;right:calc(var(--cap) * -.35);top:50%;width:calc(var(--cap) * 6.2);height:calc(var(--cap) * 6.2);transform:translateY(-50%);z-index:-1;
+  filter:drop-shadow(0 0 calc(1 * var(--u)) rgba(190,255,180,.95)) drop-shadow(0 0 calc(3.5 * var(--u)) rgba(80,230,95,.85)) drop-shadow(0 0 calc(7 * var(--u)) rgba(50,200,70,.35))}
+/* logo sits at the end of the word like the game's "2": overlaps the last letters, sticks out past the end */
+.boot-logo{position:absolute;right:calc(var(--cap) * -3.3);top:50%;width:calc(var(--cap) * 6);height:calc(var(--cap) * 6);transform:translateY(-50%);z-index:-1;
   filter:drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.55))}
 .boot-band{position:absolute;left:0;right:0;top:calc(50% - 72 * var(--u));height:calc(234 * var(--u));background:rgba(255,255,255,.13);
   box-shadow:0 calc(3 * var(--u)) 0 rgba(0,0,0,.18),0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.35);display:grid;place-items:center}
