@@ -169,6 +169,11 @@ html.booting .stage,html.booting .railbg{visibility:hidden}
 /* logo sits at the end of the word like the game's "2": overlaps the last letters, sticks out past the end */
 .boot-logo{position:absolute;right:calc(var(--cap) * -3.3);top:50%;width:calc(var(--cap) * 6);height:calc(var(--cap) * 6);transform:translateY(-50%);z-index:-1;
   filter:drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.55))}
+.boot-vid{position:absolute;left:50%;top:calc(50% - 360 * var(--u) + 162 * var(--u));width:calc(1040 * var(--u));height:auto;transform:translate(-50%,-50%);pointer-events:none;display:none}
+.boot.vid .boot-vid{display:block}
+.boot.vid .boot-lockup{display:none}   /* the hand-built lockup is only a fallback if the video can't load */
+.boot.vid::before{content:"";position:absolute;left:50%;top:calc(50% - 360 * var(--u) + 162 * var(--u));width:calc(1100 * var(--u));height:calc(250 * var(--u));transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,.25) 55%,transparent 100%);pointer-events:none}
 .boot-band{position:absolute;left:0;right:0;top:calc(50% - 72 * var(--u));height:calc(234 * var(--u));background:rgba(255,255,255,.13);
   box-shadow:0 calc(3 * var(--u)) 0 rgba(0,0,0,.18),0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.35);display:grid;place-items:center}
 .boot-press{background:none;border:0;padding:calc(10 * var(--u)) calc(20 * var(--u));font-family:'Bank Gothic Bold',var(--head);font-size:calc(40.7 * var(--u));line-height:1;letter-spacing:-.07em;color:#fff;cursor:pointer;
@@ -240,6 +245,8 @@ input:focus{border-color:var(--key);outline:none}
 
 <div class="boot" id="boot" aria-label="Snipinzoo" hidden>
   <div class="boot-stage">
+    <video id="bootVid" src="sz-title.mp4" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+    <canvas class="boot-vid" id="bootCan" width="720" height="150" aria-hidden="true"></canvas>
     <div class="boot-lockup" aria-hidden="true"><span class="boot-word" id="bootName"></span><img class="boot-logo" src="sz-lockup-logo.png" alt=""></div>
     <div class="boot-band">
       <button type="button" class="boot-press" id="bootPress" hidden>Press Any Key</button>
@@ -485,6 +492,35 @@ function runPreloader(force) {
   press.hidden = true; load.hidden = false; fill.style.width = '0';
   boot.classList.remove('out', 'in'); boot.hidden = false; bootWaiting = false;
   requestAnimationFrame(() => requestAnimationFrame(() => boot.classList.add('in')));
+  // animated lockup: flare in, then hold on the finished logo (HOLD seconds in); the flare-out plays on leaving
+  const vid = document.getElementById('bootVid'), HOLD = 3;
+  if (vid && !vid.error) {
+    boot.classList.add('vid');
+    // the clip is glow-on-black: turn black into transparency each frame so it sits on the smoke
+    const can = document.getElementById('bootCan'), cx2 = can.getContext('2d', { willReadFrequently: true });
+    const paint = () => {
+      if (boot.hidden) return;
+      if (vid.readyState >= 2) {
+        try {
+          cx2.drawImage(vid, 0, 0, can.width, can.height);
+          const im = cx2.getImageData(0, 0, can.width, can.height), d = im.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const m = Math.max(d[i], d[i + 1], d[i + 2]);
+            if (m < 6) { d[i + 3] = 0; continue; }
+            const k = 255 / m; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; d[i + 3] = m;
+          }
+          cx2.putImageData(im, 0, 0);
+        } catch (e) { boot.classList.remove('vid'); return; }
+      }
+      requestAnimationFrame(paint);
+    };
+    requestAnimationFrame(paint);
+    vid.onerror = () => boot.classList.remove('vid');
+    vid.ontimeupdate = () => { if (!vid.dataset.out && vid.currentTime >= HOLD) vid.pause(); };
+    delete vid.dataset.out;
+    try { vid.currentTime = reduced ? HOLD : 0; } catch (e) {}
+    if (!reduced) { const pr = vid.play(); if (pr && pr.catch) pr.catch(() => { try { vid.currentTime = HOLD; } catch (e) {} }); }
+  }
   const t0 = performance.now(), minMs = reduced ? 200 : (P.minSeconds || 2.2) * 1000;
   let ready = !!force, shown = 0;
   if (!ready) {
@@ -508,6 +544,7 @@ function runPreloader(force) {
     if (boot.classList.contains('out')) return;
     try { sessionStorage.setItem('sz_booted', '1'); } catch (e) {}
     document.documentElement.classList.remove('booting');
+    if (vid && boot.classList.contains('vid') && !reduced) { vid.dataset.out = '1'; try { vid.currentTime = 5.75; vid.play().catch(() => {}); } catch (e) {} }
     boot.classList.add('out'); bootWaiting = false; setTimeout(() => { boot.hidden = true; }, reduced ? 0 : 700);
     finish();
   };
