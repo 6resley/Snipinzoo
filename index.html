@@ -159,11 +159,13 @@ html.booting .stage,html.booting .railbg{visibility:hidden}
 .boot.in .boot-lockup{opacity:1}
 /* glowing-tube wordmark: heavy pale letters, fine blinds, tight green glow */
 .boot-word{position:relative;display:block;font-family:'Bank Gothic Bold',var(--head);font-size:calc(var(--cap) / .516);line-height:1;letter-spacing:.015em;margin-right:-.015em;white-space:nowrap;
-  color:transparent;
-  -webkit-text-stroke:calc(var(--cap) * .07) #e9fbe3;paint-order:stroke fill;          /* thickens the strokes */
-  background:repeating-linear-gradient(180deg,#f6fff2 0 calc(var(--cap) * .1),#c4efbb calc(var(--cap) * .1) calc(var(--cap) * .14));
-  -webkit-background-clip:text;background-clip:text;
+  /* base layer = the green that shows through the gaps of the blinds */
+  color:#7edb86;-webkit-text-stroke:calc(var(--cap) * .07) #7edb86;paint-order:stroke fill;
   filter:drop-shadow(0 0 calc(1 * var(--u)) rgba(190,255,180,.95)) drop-shadow(0 0 calc(3.5 * var(--u)) rgba(80,230,95,.85)) drop-shadow(0 0 calc(7 * var(--u)) rgba(50,200,70,.35))}
+/* top layer = pale letters cut into venetian-blind slats (covers the full thickness of each letter) */
+.boot-word::after{content:attr(data-text);position:absolute;left:0;top:0;color:#f6fff2;-webkit-text-stroke:calc(var(--cap) * .07) #f6fff2;paint-order:stroke fill;
+  -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 calc(var(--cap) * .1),transparent calc(var(--cap) * .1) calc(var(--cap) * .14));
+  mask-image:repeating-linear-gradient(180deg,#000 0 calc(var(--cap) * .1),transparent calc(var(--cap) * .1) calc(var(--cap) * .14))}
 /* logo sits at the end of the word like the game's "2": overlaps the last letters, sticks out past the end */
 .boot-logo{position:absolute;right:calc(var(--cap) * -3.3);top:50%;width:calc(var(--cap) * 6);height:calc(var(--cap) * 6);transform:translateY(-50%);z-index:-1;
   filter:drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.55))}
