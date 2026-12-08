@@ -111,7 +111,12 @@ a{color:inherit}
 .rows.squad .row.on{background:rgba(20,20,18,.32)}
 .rows.squad .row.on .nm{color:var(--gold)}
 .rows.squad .row.searching{background:none}
-.rows.squad .row.searching .nm{color:var(--gold);opacity:.5}
+.rows.squad .row.searching .nm{color:var(--gold);opacity:.5;overflow:visible;padding-bottom:.4em;margin-bottom:-.4em}
+.rows.squad:not(:empty){padding-bottom:calc(8 * var(--u))}   /* room under the last row so descenders are never cut */
+/* "Searching..." dots type out one at a time on a loop, like the game lobby */
+.row.searching .dots{display:inline-block;animation:szDots 1.6s steps(4,jump-none) infinite}
+@keyframes szDots{from{clip-path:inset(-1em 100% -1em 0)}to{clip-path:inset(-1em 0 -1em 0)}}
+@media (prefers-reduced-motion:reduce){.row.searching .dots{animation:none}}
 .panel{position:absolute;scrollbar-width:none;-ms-overflow-style:none}
 .panel::-webkit-scrollbar{display:none;width:0;height:0}
 
@@ -695,7 +700,7 @@ function renderSquad(g) {
   setPreview(name, `${cnt} player${(g.cap || n) === 1 ? '' : 's'}`, '', g.thumb, g.card || g.group);
   panel.innerHTML = `<h1 class="two">${esc(g.heading || `${name}: ${cnt} player${(g.cap || n) === 1 ? '' : 's'}..`)}</h1>` +
     `<div class="h2">${esc(CONFIG.rosterSub || '')}</div><span class="colhead">${esc(CONFIG.rosterColumn || '')}</span>` +
-    `<ul class="rows squad">${g.players.map((p, k) => `<li><a class="row${k === 0 ? ' on' : ''}" ${href(p.link)}><span class="nm">${esc(p.name)}${p.role ? ` <span class="sub">${esc(p.role)}</span>` : ''}</span>${!hasCaps || p.captain ? starIcon : '<span class="rk"></span>'}<span class="num">${esc(p.rank ?? '')}</span></a></li>`).join('')}${Array.from({ length: g.cap ? Math.max(0, g.cap - n) : (g.open ?? (n ? 0 : 1)) }, () => `<li><div class="row searching"><span class="nm">Searching..</span>${hasCaps ? '<span class="rk"></span>' : starIcon}<span class="num"></span></div></li>`).join('')}</ul>`;
+    `<ul class="rows squad">${g.players.map((p, k) => `<li><a class="row${k === 0 ? ' on' : ''}" ${href(p.link)}><span class="nm">${esc(p.name)}${p.role ? ` <span class="sub">${esc(p.role)}</span>` : ''}</span>${!hasCaps || p.captain ? starIcon : '<span class="rk"></span>'}<span class="num">${esc(p.rank ?? '')}</span></a></li>`).join('')}${Array.from({ length: g.cap ? Math.max(0, g.cap - n) : (g.open ?? (n ? 0 : 1)) }, (_, k) => `<li><div class="row searching"><span class="nm">Searching<span class="dots" style="animation-delay:-${(k * 0.37) % 1.6}s">...</span></span>${hasCaps ? '<span class="rk"></span>' : starIcon}<span class="num"></span></div></li>`).join('')}</ul>`;
   bigCount.textContent = g.cap ? `${n}/${g.cap} PLAYERS` : `${n}/${total} PLAYERS`;
   const rows = Array.from(panel.querySelectorAll('.rows.squad .row'));
   rows.forEach(r => { const on = () => rows.forEach(x => x.classList.toggle('on', x === r)); r.addEventListener('mouseenter', on); r.addEventListener('focus', on); });
