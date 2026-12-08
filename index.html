@@ -332,7 +332,7 @@ const CONFIG = {
   rosterTitle: 'ROSTER',
   rosterSub: 'Finding players..',
   rosterColumn: '',
-  // 2026 roster (from the team Google Doc). captain: true = team captain (gets the star). In a squad with captains, only captains get stars.
+  // 2026 roster (from the team Google Doc). captain: true = team lead (gets the star, always shown at the top of the squad). In a squad with leads, only leads get stars.
   // open: how many empty slots to show as "Searching.." rows. cap: squad size (shows x/cap and fills the rest with "Searching..").
   roster: [
     { group: 'OWNERS', card: 'OWNERS', cap: 2, players: [
@@ -347,12 +347,13 @@ const CONFIG = {
       { name: 'Zoo Kiyuh', link: '#' } ] },
     { group: 'SNIPERS', card: 'SNIPERS', sepBefore: true, cap: 10, players: [
       { name: 'Zoo Petroh', captain: true, link: '#' },
+      { name: 'Zoo Revz', captain: true, link: '#' },
       { name: 'Zoo Auzy', link: '#' },
       { name: 'Zoo Supra', link: '#' },
       { name: 'Zoo Ryxzoh', link: '#' },
       { name: 'Zoo Graffix', link: '#' },
-      { name: 'Zoo Revz', captain: true, link: '#' },
-      { name: 'Zoo Vahnzy', link: '#' } ] },
+      { name: 'Zoo Vahnzy', link: '#' },
+      { name: 'Zoo Veps', link: '#' } ] },
     { group: 'TRICKSHOTTERS', card: 'TRICKSHOTS', cap: 10, players: [
       { name: 'Zoo Kyger', captain: true, link: '#' },
       { name: 'Zoo Braidz', link: '#' },
@@ -686,6 +687,8 @@ const seriesOpen = o => { if (o.show === 'link' || o.show === 'latest') preview.
 
 /* --- Roster squads --- */
 function renderSquad(g) {
+  // leads (captains) always show at the top of their squad, in the order they're listed
+  g = { ...g, players: [...g.players.filter(p => p.captain), ...g.players.filter(p => !p.captain)] };
   const hasCaps = g.players.some(p => p.captain);
   const n = g.players.length, name = titleCase(g.group), cnt = g.cap ? `${n}/${g.cap}` : `${n}`;
   setPreview(name, `${cnt} player${(g.cap || n) === 1 ? '' : 's'}`, '', g.thumb, g.card || g.group);
