@@ -905,17 +905,17 @@ async function firebaseRoom(cfg) {
     const v = snap.val() || {};
     list = Object.keys(v).map(id => ({ kind: 'viewer', peer: id, presence: v[id], sameTab: id === uid }));
     onChange();
-  }, () => onFail());
+  }, err => { console.warn('[lobby] Firebase read failed:', err && (err.code || ''), err && err.message); onFail(); });
   db.ref('.info/connected').on('value', snap => { if (snap.val() && last) put(last).catch(() => {}); });   // re-join after a dropped connection
   return {
     peers: () => list,
     onPeers: (change, fail) => { onChange = change; onFail = fail; },
-    presence: p => { last = p; return put(p); }
+    presence: p => { last = p; return put(p).catch(err => { console.warn('[lobby] Firebase write failed:', err && (err.code || ''), err && err.message); }); }
   };
 }
 (async () => {
   try { if (window.claude && window.claude.use) roomApi = await window.claude.use('room'); } catch (e) { roomApi = null; }
-  if (!roomApi && CONFIG.firebase && CONFIG.firebase.databaseURL) { try { roomApi = await firebaseRoom(CONFIG.firebase); } catch (e) { roomApi = null; } }
+  if (!roomApi && CONFIG.firebase && CONFIG.firebase.databaseURL) { try { roomApi = await firebaseRoom(CONFIG.firebase); console.info('[lobby] connected to Firebase'); } catch (e) { roomApi = null; console.warn('[lobby] Firebase lobby failed:', e && (e.code || ''), e && e.message); } }
   if (!roomApi) return;
   roomApi.onPeers(() => refreshHome(), () => { roomApi = null; refreshHome(); });
   announce(); refreshHome();
