@@ -330,6 +330,11 @@ input:focus{border-color:var(--key);outline:none}
    CONFIG — change anything in here. Links set to '#' are placeholders.
    ===================================================================== */
 const CONFIG = {
+  // Live lobby on your own domain (snipinzoo.com). Paste the firebaseConfig from your Firebase project here.
+  // Leave it null and the lobby only works on the claude.ai link. This config is public by design;
+  // what keeps it safe is the database rules (see README).
+  firebase: null,
+
   brand: 'SNIPINZOO',
   status: 'Est. 2011',
   version: 'EST. 2011',
@@ -876,8 +881,33 @@ addEventListener('keydown', e => {
    are kept in this browser only, so you don't have to type it again. */
 function refreshHome() { if (currentId === first && !sub) { panel.innerHTML = SCREENS.home(); fitPanel(); } }
 function announce() { if (roomApi && myTag) roomApi.presence({ tag: myTag, lvl: myLvl, since: Date.now() }).catch(() => {}); }
+/* Firebase version of the same lobby, for the site on its own domain. Each tab signs in anonymously,
+   writes only its own entry under lobby/<id>, and Firebase removes it when the tab closes. */
+async function firebaseRoom(cfg) {
+  const V = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/';
+  const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  if (!window.firebase) { await load(V + 'firebase-app-compat.js'); await Promise.all([load(V + 'firebase-auth-compat.js'), load(V + 'firebase-database-compat.js')]); }
+  const fb = window.firebase, app = fb.initializeApp(cfg, 'snipinzoo'), auth = app.auth();
+  await auth.setPersistence(fb.auth.Auth.Persistence.SESSION);            // one entry per tab
+  const uid = (auth.currentUser || (await auth.signInAnonymously()).user).uid;
+  const db = app.database(), lobby = db.ref('lobby'), mine = lobby.child(uid);
+  let list = [], last = null, onChange = () => {}, onFail = () => {};
+  const put = async p => { await mine.onDisconnect().remove(); await mine.set({ tag: p.tag, lvl: p.lvl, since: fb.database.ServerValue.TIMESTAMP }); };
+  lobby.on('value', snap => {
+    const v = snap.val() || {};
+    list = Object.keys(v).map(id => ({ kind: 'viewer', peer: id, presence: v[id], sameTab: id === uid }));
+    onChange();
+  }, () => onFail());
+  db.ref('.info/connected').on('value', snap => { if (snap.val() && last) put(last).catch(() => {}); });   // re-join after a dropped connection
+  return {
+    peers: () => list,
+    onPeers: (change, fail) => { onChange = change; onFail = fail; },
+    presence: p => { last = p; return put(p); }
+  };
+}
 (async () => {
   try { if (window.claude && window.claude.use) roomApi = await window.claude.use('room'); } catch (e) { roomApi = null; }
+  if (!roomApi && CONFIG.firebase && CONFIG.firebase.databaseURL) { try { roomApi = await firebaseRoom(CONFIG.firebase); } catch (e) { roomApi = null; } }
   if (!roomApi) return;
   roomApi.onPeers(() => refreshHome(), () => { roomApi = null; refreshHome(); });
   announce(); refreshHome();

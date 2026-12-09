@@ -21,3 +21,13 @@ Colours are at the top under `:root`.
 ## Credits
 
 The SZ logo is Snipinzoo's own. Fan-made team site; not affiliated with any game publisher.
+
+## Live lobby on snipinzoo.com (Firebase)
+
+The home screen's party list uses Firebase Realtime Database when the site runs on its own domain.
+
+1. Create a Firebase project, add a **Web app**, and copy its `firebaseConfig` into `CONFIG.firebase` in `index.html`.
+2. **Build → Authentication → Sign-in method:** enable **Anonymous**.
+3. **Build → Realtime Database:** create a database, then paste `database.rules.json` into its **Rules** tab and publish.
+
+Each visitor's tab signs in anonymously and can only write its own entry under `lobby/`; Firebase removes it when the tab closes.
