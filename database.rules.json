@@ -4,7 +4,10 @@
       ".read": true,
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['tag', 'lvl', 'since']) && newData.child('tag').isString() && newData.child('tag').val().length >= 1 && newData.child('tag').val().length <= 20 && newData.child('lvl').isNumber() && newData.child('lvl').val() >= 1 && newData.child('lvl').val() <= 70 && newData.child('since').val() === now",
+        ".validate": "newData.hasChildren(['tag', 'lvl', 'since'])",
+        "tag": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+        "lvl": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 70" },
+        "since": { ".validate": "newData.isNumber() && newData.val() <= now" },
         "$other": { ".validate": false }
       }
     }
