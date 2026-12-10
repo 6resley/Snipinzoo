@@ -31,6 +31,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}   /* anything hidden stays hidden, whatever its own display style */
+.mback{display:none}   /* phone-only Back bar; shown by the mobile rules */
 html,body{height:100%}
 body{background:var(--smoke-low);color:var(--text);font-family:var(--font);font-size:18px;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
@@ -385,7 +386,7 @@ const CONFIG = {
       { name: 'Zoo Dreamy', link: '#' },
       { name: 'Zoo Visions', link: '#' },
       { name: 'Zoo Kiyuh', link: '#' } ] },
-    { group: 'SNIPERS', card: 'SNIPERS', sepBefore: true, cap: 12, players: [
+    { group: 'SNIPERS', card: 'SNIPERS', thumb: 'squad-snipers-trickshots.jpg', sepBefore: true, cap: 12, players: [
       { name: 'Zoo Petroh', captain: true, link: '#' },
       { name: 'Zoo Revz', captain: true, link: '#' },
       { name: 'Zoo Auzy', link: '#' },
@@ -398,7 +399,7 @@ const CONFIG = {
       { name: 'Zoo Dyh', link: '#' },
       { name: 'Zoo Jerian', link: '#' },
       { name: 'Zoo Solar', link: '#' } ] },
-    { group: 'TRICKSHOTTERS', card: 'TRICKSHOTS', cap: 12, players: [
+    { group: 'TRICKSHOTTERS', card: 'TRICKSHOTS', thumb: 'squad-snipers-trickshots.jpg', cap: 12, players: [
       { name: 'Zoo Kyger', captain: true, link: '#' },
       { name: 'Zoo Luzifer', link: '#' },
       { name: 'Zoo Fraxhz', link: '#' },
