@@ -204,8 +204,9 @@ a.row:hover,a.row:focus-visible{background:rgba(160,160,155,.7)}
 .row .num{min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
 .group{margin:calc(10 * var(--u)) 0 calc(3 * var(--u));font-size:calc(14 * var(--u));font-weight:600;letter-spacing:.14em;color:var(--text-dim);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .swatches{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.swatches button{width:calc(88 * var(--u));padding:4px;background:var(--row);text-align:left;font-size:calc(14 * var(--u))}
+.swatches button{width:calc((100% - 24px) / 5);min-width:0;line-height:1.15;padding:4px;background:var(--row);text-align:left;font-size:calc(14 * var(--u))}
 .swatches i{display:block;height:calc(36 * var(--u));margin-bottom:4px}
+.kit-logo{display:block;width:calc(300 * var(--u));max-width:100%;height:auto;margin:calc(4 * var(--u)) 0 calc(10 * var(--u));filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .logo-big{width:calc(110 * var(--u));height:calc(110 * var(--u));filter:invert(1);margin:4px 0 12px;display:block}
 form{display:flex;gap:6px;margin-top:6px}
 input{flex:1;min-width:0;height:calc(30 * var(--u));background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--text);font:inherit;font-size:calc(17 * var(--u));padding:0 8px}
@@ -317,7 +318,7 @@ input:focus{border-color:var(--key);outline:none}
   <div class="popback" id="dlPop" hidden>
     <div class="popup" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
       <canvas class="popsmoke" id="popSmoke" aria-hidden="true"></canvas>
-      <h2 class="poptitle" id="dlTitle">Download Branding Kit</h2>
+      <h2 class="poptitle" id="dlTitle">Download Visual Assets</h2>
       <p class="poptext" id="dlText"></p>
       <div class="pbar" id="dlBarWrap" hidden><i id="dlBar"></i></div>
       <p class="pstat" id="dlStat" hidden></p>
@@ -361,7 +362,7 @@ const CONFIG = {
     { id: 'feed', label: 'FEED THE BEASTS' },
     'sep',
     { id: 'about', label: 'ABOUT', badge: 'new' },
-    { id: 'branding', label: 'BRANDING KIT', badge: 'new' },
+    { id: 'branding', label: 'VISUAL ASSETS', badge: 'new' },
     { id: 'store', label: 'STORE', badge: 'soon' },
     'sep',
     { id: 'socials', label: 'SOCIALS' }
@@ -504,12 +505,25 @@ const CONFIG = {
   // Normal words that happen to contain a blocked word; these are ignored by the filter.
   allowedWords: ['scunthorpe','cockpit','peacock','hancock','cocktail','shitake','shiitake','dickens','dickson','assassin','classic','grape','drape','therapist','analyst','bassist','sussex','title','document','cumulative'],
 
-  // Branding kit download: put the link to your kit (e.g. a Google Drive or Dropbox .zip link) in file.
-  brandKit: { file: '#', size: '[size] MB', contents: 'Logos, colors, fonts and overlays' },
+  // Visual assets: the brand identity kit download (the .zip sits next to this page).
+  brandKit: { file: 'Snipin-Zoo-Brand-Identity-Kit.zip', size: '12.7 MB', contents: 'Logos, colours, typography, camo, renders and guidelines',
+    logo: 'sz-lockup-offwhite.png',
+    inside: [
+      { name: 'Logo', note: 'Mark & lockups · PNG, SVG, source' },
+      { name: 'Colours', note: 'Palette · CSS, ASE, TXT' },
+      { name: 'Typography', note: 'Barlow, Inter, JetBrains Mono' },
+      { name: 'Camo', note: 'Green, Night & Bone Tiger' },
+      { name: 'Renders', note: 'Snipers hero & angle sheet' },
+      { name: 'Guidelines', note: 'Visual identity PDF & web page' }
+    ] },
 
+  // Brand colours (from the kit). group: 'brand' = main colours, 'support' = gradients, glows and camo only.
   colors: [
-    { name: 'Black', hex: '#000000' }, { name: 'White', hex: '#FFFFFF' },
-    { name: 'Smoke', hex: '#4A4A48' }, { name: 'Gold', hex: '#F2C94C' }
+    { name: 'Zoo Green', hex: '#14725E', group: 'brand' }, { name: 'Off-White', hex: '#EAE8DF', group: 'brand' },
+    { name: 'Black', hex: '#171717', group: 'brand' },
+    { name: 'Deep Green', hex: '#0D5142', group: 'support' }, { name: 'Light Green', hex: '#1E8F76', group: 'support' },
+    { name: 'Glow Green', hex: '#24AA8C', group: 'support' }, { name: 'Camo Charcoal', hex: '#373737', group: 'support' },
+    { name: 'Label Grey', hex: '#9A9D97', group: 'support' }
   ],
 
   socials: [
@@ -667,10 +681,16 @@ const SCREENS = {
       `<li><a class="row" ${href(p.link)}><span class="nm${p.gold ? ' gold' : ''}">${esc(p.name)}${p.role ? ` <span class="sub">${esc(p.role)}</span>` : ''}</span>${rankIcon}<span class="num">${esc(p.rank ?? '')}</span></a></li>`).join('')}</ul>`).join(''),
   about: () => `<h1>About</h1><p>${esc(CONFIG.about)}</p><div class="group">WHAT WE DO</div><ul class="rows">` +
     CONFIG.capabilities.map(c => `<li><div class="row"><span class="nm">${esc(c.name)}</span><span class="sub">${esc(c.note)}</span></div></li>`).join('') + '</ul>',
-  branding: () => `<h1>Branding kit</h1><img class="logo-big" src="${document.querySelector('.brand img').src}" alt="Snipinzoo logo">
-    <div class="swatches">${CONFIG.colors.map(c => `<button type="button" data-hex="${c.hex}"><i style="background:${c.hex}"></i>${esc(c.name)}<br>${c.hex}</button>`).join('')}</div>
-    <p>Click a color to copy its hex code.</p>
-    <ul class="rows"><li><button type="button" class="row dl" id="dlOpen"><span class="nm gold">DOWNLOAD KIT</span><span class="sub">${esc(CONFIG.brandKit.size)}</span><span class="end">▼</span></button></li></ul>`,
+  branding: () => {
+    const sw = g => `<div class="swatches">${CONFIG.colors.filter(c => c.group === g).map(c => `<button type="button" data-hex="${c.hex}"><i style="background:${c.hex}"></i>${esc(c.name)}<br>${c.hex}</button>`).join('')}</div>`;
+    return `<h1>Visual assets</h1><img class="kit-logo" src="${esc(CONFIG.brandKit.logo)}" alt="Snipin Zoo logo">
+    <div class="group">BRAND COLOURS</div>${sw('brand')}
+    <div class="group">SUPPORTING SHADES</div>${sw('support')}
+    <p>Click a colour to copy its hex code.</p>
+    <div class="group">IN THE KIT</div><ul class="rows">${CONFIG.brandKit.inside.map(i => `<li><div class="row"><span class="nm">${esc(i.name)}</span><span class="sub">${esc(i.note)}</span></div></li>`).join('')}</ul>
+    <div style="height:calc(10 * var(--u))"></div>
+    <ul class="rows"><li><button type="button" class="row dl" id="dlOpen"><span class="nm gold">DOWNLOAD KIT</span><span class="sub">${esc(CONFIG.brandKit.size)}</span><span class="end">▼</span></button></li></ul>`;
+  },
   store: () => `<h1>Store</h1><p>Merch is coming. The Shopify store opens here when it's live.</p>
     <form id="notify"><label for="email" class="sub" style="position:absolute;left:-9999px">Email</label><input id="email" type="email" required placeholder="Email for the first drop"><button class="btn" type="submit">NOTIFY</button></form>`,
   socials: () => `<h1>Socials</h1><ul class="rows">` +
@@ -864,12 +884,12 @@ function dlStart() {
   const tick = () => {
     p = Math.min(100, p + 3 + Math.random() * 9);
     dlBar.style.width = `calc(${p}% - 4px)`;
-    dlStat.innerHTML = `Downloading branding kit… <b>${Math.floor(p)}%</b>`;
+    dlStat.innerHTML = `Downloading visual assets… <b>${Math.floor(p)}%</b>`;
     if (p >= 100) {
       clearInterval(dlTimer);
       dlStat.innerHTML = 'Download complete.';
       const ok = CONFIG.brandKit.file && CONFIG.brandKit.file !== '#';
-      dlOptions(ok ? [{ label: 'Open branding kit', act: 'done', href: CONFIG.brandKit.file }, { label: 'Close', act: 'close' }]
+      dlOptions(ok ? [{ label: 'Save visual assets', act: 'done', href: CONFIG.brandKit.file }, { label: 'Close', act: 'close' }]
                    : [{ label: 'Close', act: 'close' }]);
       if (!ok) dlStat.innerHTML = 'Download complete. <b>(Kit link not set yet)</b>';
     }
