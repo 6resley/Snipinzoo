@@ -517,13 +517,10 @@ const CONFIG = {
       { name: 'Guidelines', note: 'Visual identity PDF & web page' }
     ] },
 
-  // Brand colours (from the kit). group: 'brand' = main colours, 'support' = gradients, glows and camo only.
+  // Brand colours (from the kit). group: 'brand' = shown on the Visual Assets page.
   colors: [
     { name: 'Zoo Green', hex: '#14725E', group: 'brand' }, { name: 'Off-White', hex: '#EAE8DF', group: 'brand' },
-    { name: 'Black', hex: '#171717', group: 'brand' },
-    { name: 'Deep Green', hex: '#0D5142', group: 'support' }, { name: 'Light Green', hex: '#1E8F76', group: 'support' },
-    { name: 'Glow Green', hex: '#24AA8C', group: 'support' }, { name: 'Camo Charcoal', hex: '#373737', group: 'support' },
-    { name: 'Label Grey', hex: '#9A9D97', group: 'support' }
+    { name: 'Black', hex: '#171717', group: 'brand' }
   ],
 
   socials: [
@@ -685,7 +682,6 @@ const SCREENS = {
     const sw = g => `<div class="swatches">${CONFIG.colors.filter(c => c.group === g).map(c => `<button type="button" data-hex="${c.hex}"><i style="background:${c.hex}"></i>${esc(c.name)}<br>${c.hex}</button>`).join('')}</div>`;
     return `<h1>Visual assets</h1><img class="kit-logo" src="${esc(CONFIG.brandKit.logo)}" alt="Snipin Zoo logo">
     <div class="group">BRAND COLOURS</div>${sw('brand')}
-    <div class="group">SUPPORTING SHADES</div>${sw('support')}
     <p>Click a colour to copy its hex code.</p>
     <div class="group">IN THE KIT</div><ul class="rows">${CONFIG.brandKit.inside.map(i => `<li><div class="row"><span class="nm">${esc(i.name)}</span><span class="sub">${esc(i.note)}</span></div></li>`).join('')}</ul>
     <div style="height:calc(10 * var(--u))"></div>
