@@ -1,5 +1,6 @@
 <title>Snipinzoo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preload" href="fonts/bankgothic-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&family=Krona+One&display=swap">
@@ -181,7 +182,7 @@ html.booting .stage,html.booting .railbg{visibility:hidden}
 .boot-band{position:absolute;left:0;right:0;top:calc(50% - 72 * var(--u));height:calc(234 * var(--u));background:rgba(255,255,255,.13);
   box-shadow:0 calc(3 * var(--u)) 0 rgba(0,0,0,.18),0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.35);display:grid;place-items:center}
 .boot-press{background:none;border:0;padding:calc(10 * var(--u)) calc(20 * var(--u));font-family:'Bank Gothic Bold',var(--head);font-size:calc(40.7 * var(--u));line-height:1;letter-spacing:-.07em;color:#fff;cursor:pointer;
-  text-shadow:calc(1.5 * var(--u)) calc(1.5 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.6);animation:bootPulse 2.4s ease-in-out infinite}
+  text-shadow:calc(1.5 * var(--u)) calc(1.5 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.6);animation:bootPulse 2.4s ease-in-out infinite;will-change:opacity;backface-visibility:hidden}
 .boot-press:focus-visible{outline:none}
 @keyframes bootPulse{50%{opacity:.75}}
 .boot-load{display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--u));font-family:var(--font);font-size:calc(19 * var(--u));color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -589,7 +590,10 @@ function runPreloader(force) {
   const t0 = performance.now(), minMs = reduced ? 200 : (P.minSeconds || 2.2) * 1000;
   let ready = !!force, shown = 0;
   if (!ready) {
-    const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    // the title fonts only download once text uses them, so ask for them now: "Press Any Key" must not appear in a stand-in font and then swap
+    const fontsReady = document.fonts && document.fonts.load
+      ? Promise.all(['400 40px "Bank Gothic Bold"', '400 20px "Conduit ITC"'].map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready)
+      : Promise.resolve();
     Promise.all([fontsReady, new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }))]).then(() => { ready = true; });
     setTimeout(() => { ready = true; }, 6000);
   }
