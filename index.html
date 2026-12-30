@@ -416,10 +416,10 @@ const CONFIG = {
       { name: 'Zoo Bilure', link: '#' },
       { name: 'Zoo Paamba', link: '#' },
       { name: 'Zoo Cheech', link: '#' } ] },
-    { group: 'EDITORS', card: 'EDITORS', open: 2, players: [
+    { group: 'EDITORS', card: 'EDITORS', open: 2, stars: false, players: [
       { name: 'Zoo M6rs', link: '#' },
       { name: 'Zoo INFX', link: '#' } ] },
-    { group: 'GRAPHIC DESIGNERS', card: 'GFX', open: 2, players: [
+    { group: 'GRAPHIC DESIGNERS', card: 'GFX', open: 2, stars: false, players: [
       { name: 'Zoo Xeroh', link: '#' } ] }
   ],
 
@@ -762,11 +762,12 @@ function renderSquad(g) {
   // leads (captains) always show at the top of their squad, in the order they're listed
   g = { ...g, players: [...g.players.filter(p => p.captain), ...g.players.filter(p => !p.captain)] };
   const hasCaps = g.players.some(p => p.captain);
+  const star = g.stars === false ? '<span class="rk"></span>' : starIcon;   // stars: false = no stars in this squad
   const n = g.players.length, name = titleCase(g.group), cnt = g.cap ? `${n}/${g.cap}` : `${n}`;
   setPreview(name, `${cnt} player${(g.cap || n) === 1 ? '' : 's'}`, '', g.thumb, g.card || g.group);
   panel.innerHTML = `<h1 class="two">${esc(g.heading || `${name}: ${cnt} player${(g.cap || n) === 1 ? '' : 's'}..`)}</h1>` +
     `<div class="h2">${esc((CONFIG.rosterSub || '').replace(/\.+$/, ''))}${/\.$/.test(CONFIG.rosterSub || '') ? '<span class="dots">...</span>' : ''}</div><span class="colhead">${esc(CONFIG.rosterColumn || '')}</span>` +
-    `<ul class="rows squad">${g.players.map((p, k) => `<li><a class="row${k === 0 ? ' on' : ''}" ${href(p.link)}><span class="nm">${esc(p.name)}${p.role ? ` <span class="sub">${esc(p.role)}</span>` : ''}</span>${!hasCaps || p.captain ? starIcon : '<span class="rk"></span>'}<span class="num">${esc(p.rank ?? '')}</span></a></li>`).join('')}${Array.from({ length: g.cap ? Math.max(0, g.cap - n) : (g.open ?? (n ? 0 : 1)) }, (_, k) => `<li><div class="row searching"><span class="nm">Searching<span class="dots" style="animation-delay:-${(k * 0.37) % 1.6}s">...</span></span>${hasCaps ? '<span class="rk"></span>' : starIcon}<span class="num"></span></div></li>`).join('')}</ul>`;
+    `<ul class="rows squad">${g.players.map((p, k) => `<li><a class="row${k === 0 ? ' on' : ''}" ${href(p.link)}><span class="nm">${esc(p.name)}${p.role ? ` <span class="sub">${esc(p.role)}</span>` : ''}</span>${!hasCaps || p.captain ? star : '<span class="rk"></span>'}<span class="num">${esc(p.rank ?? '')}</span></a></li>`).join('')}${Array.from({ length: g.cap ? Math.max(0, g.cap - n) : (g.open ?? (n ? 0 : 1)) }, (_, k) => `<li><div class="row searching"><span class="nm">Searching<span class="dots" style="animation-delay:-${(k * 0.37) % 1.6}s">...</span></span>${hasCaps ? '<span class="rk"></span>' : star}<span class="num"></span></div></li>`).join('')}</ul>`;
   bigCount.textContent = g.cap ? `${n}/${g.cap} PLAYERS` : `${n}/${total} PLAYERS`;
   const rows = Array.from(panel.querySelectorAll('.rows.squad .row'));
   rows.forEach(r => { const on = () => rows.forEach(x => x.classList.toggle('on', x === r)); r.addEventListener('mouseenter', on); r.addEventListener('focus', on); });
